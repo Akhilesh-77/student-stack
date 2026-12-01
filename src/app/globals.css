@@ -1,26 +1,158 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf7ef;
+  --foreground: #151515;
+  --card: #ffffff;
+  --card-foreground: #151515;
+  --popover: #ffffff;
+  --popover-foreground: #151515;
+  --primary: #ffe500;
+  --primary-foreground: #151515;
+  --secondary: #8954f6;
+  --secondary-foreground: #ffffff;
+  --muted: #f2ede0;
+  --muted-foreground: #525252;
+  --accent: #36dda5;
+  --accent-foreground: #151515;
+  --destructive: #ff438f;
+  --destructive-foreground: #ffffff;
+  --border: #151515;
+  --input: #151515;
+  --ring: #151515;
+  --pop-yellow: #ffe500;
+  --pop-cream: #faf7ef;
+  --pop-black: #151515;
+  --pop-pink: #ff438f;
+  --pop-mint: #36dda5;
+  --pop-purple: #8954f6;
+  --pop-cyan: #20c5dc;
+  --pop-shadow: #151515;
+  --radius: 1.25rem;
+}
+
+.dark {
+  --background: #121216;
+  --foreground: #faf7ef;
+  --card: #1c1c22;
+  --card-foreground: #faf7ef;
+  --popover: #1c1c22;
+  --popover-foreground: #faf7ef;
+  --primary: #ffe500;
+  --primary-foreground: #151515;
+  --secondary: #8954f6;
+  --secondary-foreground: #ffffff;
+  --muted: #26262e;
+  --muted-foreground: #b8b2a4;
+  --accent: #36dda5;
+  --accent-foreground: #151515;
+  --destructive: #ff438f;
+  --destructive-foreground: #ffffff;
+  --border: #3a3a46;
+  --input: #faf7ef;
+  --ring: #ffe500;
+  --pop-yellow: #ffe500;
+  --pop-cream: #121216;
+  --pop-black: #faf7ef;
+  --pop-pink: #ff438f;
+  --pop-mint: #36dda5;
+  --pop-purple: #8954f6;
+  --pop-cyan: #20c5dc;
+  --pop-shadow: #000000;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-pop-yellow: var(--pop-yellow);
+  --color-pop-cream: var(--pop-cream);
+  --color-pop-black: var(--pop-black);
+  --color-pop-pink: var(--pop-pink);
+  --color-pop-mint: var(--pop-mint);
+  --color-pop-purple: var(--pop-purple);
+  --color-pop-cyan: var(--pop-cyan);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.pop-card {
+  border: 2.5px solid #151515;
+  box-shadow: 6px 6px 0px #151515;
+}
+
+.dark .pop-card {
+  border-color: #faf7ef;
+  box-shadow: 6px 6px 0px #000000;
+}
+
+.pop-card-sm {
+  border: 2px solid #151515;
+  box-shadow: 4px 4px 0px #151515;
+}
+
+.dark .pop-card-sm {
+  border-color: #faf7ef;
+  box-shadow: 4px 4px 0px #000000;
+}
+
+.pop-btn {
+  border: 2.5px solid #151515;
+  box-shadow: 4px 4px 0px #151515;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.pop-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px #151515;
+}
+
+.pop-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px #151515;
+}
+
+.dark .pop-btn {
+  border-color: #faf7ef;
+  box-shadow: 4px 4px 0px #000000;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
