@@ -1,6 +1,7 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
+import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getLocalDb } from "@/lib/local-db";
 import { hashPassword, verifyPassword } from "@/lib/password";
@@ -205,6 +206,7 @@ export async function updateDemoPassword(userId: string, newPassword: string) {
 // ============================================================================
 
 export async function listCategories(includeHidden = false): Promise<Category[]> {
+  await connection();
   const admin = createAdminClient();
   if (admin) {
     let q = admin.from("categories").select("*").order("sort_order", { ascending: true });
@@ -350,6 +352,7 @@ export interface ExploreQueryInput {
 }
 
 export async function listExploreListings(filters: ExploreQueryInput = {}) {
+  await connection();
   const page = Math.max(1, filters.page ?? 1);
   const pageSize = Math.min(24, Math.max(6, filters.pageSize ?? 12));
   const admin = createAdminClient();
@@ -496,6 +499,7 @@ export async function getListingDetail(
   listing: Listing | null;
   ownerRating: { average: number | null; count: number };
 }> {
+  await connection();
   const admin = createAdminClient();
   if (admin) {
     const { data } = await admin
@@ -603,6 +607,7 @@ export async function listUserListings(userId: string): Promise<{
 }
 
 export async function getHomepageSections() {
+  await connection();
   const categories = await listCategories(false);
   const [recentRes, borrowRes, rentRes, donatedRes, booksRes, electronicsRes] =
     await Promise.all([
@@ -653,6 +658,7 @@ export async function getHomepageSections() {
 }
 
 export async function getImpactMetrics(): Promise<PlatformImpactMetrics> {
+  await connection();
   const admin = createAdminClient();
   if (admin) {
     const { data } = await admin.rpc("get_platform_impact_metrics");
@@ -1489,9 +1495,30 @@ function hydrateLocalRequests(rows: Array<Record<string, unknown>>): ExchangeReq
   );
 
   return rows.map((r) => {
-    const l = listingStmt.get(String(r.listing_id)) as
-      | ExchangeRequest["listing"]
+    const rawListing = listingStmt.get(String(r.listing_id)) as
+      | Record<string, unknown>
       | undefined;
+    const listing: ExchangeRequest["listing"] = rawListing
+      ? {
+          id: String(rawListing.id),
+          title: String(rawListing.title),
+          exchange_type: rawListing.exchange_type as ExchangeType,
+          price:
+            rawListing.price !== null && rawListing.price !== undefined
+              ? Number(rawListing.price)
+              : null,
+          rental_price:
+            rawListing.rental_price !== null && rawListing.rental_price !== undefined
+              ? Number(rawListing.rental_price)
+              : null,
+          rental_duration:
+            (rawListing.rental_duration as string | null) ?? null,
+          availability_status:
+            rawListing.availability_status as AvailabilityStatus,
+          preferred_location: String(rawListing.preferred_location),
+        }
+      : null;
+
     return {
       id: String(r.id),
       listing_id: String(r.listing_id),
@@ -1516,7 +1543,7 @@ function hydrateLocalRequests(rows: Array<Record<string, unknown>>): ExchangeReq
       completed_at: (r.completed_at as string | null) ?? null,
       created_at: String(r.created_at),
       updated_at: String(r.updated_at),
-      listing: l ?? null,
+      listing,
       requester: profMap.get(String(r.requester_id)) ?? null,
       owner: profMap.get(String(r.owner_id)) ?? null,
     };
@@ -2020,12 +2047,26 @@ export async function listUserConversations(userId: string): Promise<{
       )
       .get(cid, userId) as Record<string, unknown> | undefined;
 
-    const listingRow = c.listing_id
+    const rawListingRow = c.listing_id
       ? (db
           .prepare(
             "select id, title, exchange_type, price, availability_status from listings where id = ?"
           )
-          .get(String(c.listing_id)) as Conversation["listing"] | undefined)
+          .get(String(c.listing_id)) as Record<string, unknown> | undefined)
+      : undefined;
+
+    const listingRow: Conversation["listing"] = rawListingRow
+      ? {
+          id: String(rawListingRow.id),
+          title: String(rawListingRow.title),
+          exchange_type: rawListingRow.exchange_type as ExchangeType,
+          price:
+            rawListingRow.price !== null && rawListingRow.price !== undefined
+              ? Number(rawListingRow.price)
+              : null,
+          availability_status:
+            rawListingRow.availability_status as AvailabilityStatus,
+        }
       : null;
 
     return {
@@ -2035,7 +2076,7 @@ export async function listUserConversations(userId: string): Promise<{
       last_message_at: String(c.last_message_at),
       created_at: String(c.created_at),
       updated_at: String(c.updated_at),
-      listing: listingRow ?? null,
+      listing: listingRow,
       other_participant: mapPublicProfile(peerRow),
       last_message: msgs[msgs.length - 1] ?? null,
       unread_count: unread,
@@ -2294,6 +2335,7 @@ export async function getPublicProfileData(profileId: string): Promise<{
   completedExchangesCount: number;
   reviews: Review[];
 }> {
+  await connection();
   const admin = createAdminClient();
   if (admin) {
     const [{ data: profile }, { data: listings }, { count: completed }, { data: reviews }] =
@@ -2515,6 +2557,7 @@ export async function submitReportRecord(
 }
 
 export async function getAdminDashboardData() {
+  await connection();
   const admin = createAdminClient();
   if (admin) {
     const [usersRes, listingsRes, reportsRes, requestsRes, categories] =

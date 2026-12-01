@@ -25,13 +25,13 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] campus-grid-bg py-12 px-4 flex items-center justify-center">
-      <Card className="w-full max-w-md shadow-xl">
+    <div className="min-h-[calc(100vh-4rem)] py-12 px-4 flex items-center justify-center">
+      <Card className="w-full max-w-md">
         <CardHeader>
-          <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="mb-2 inline-flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#151515] bg-[#FFE500] text-[#151515] shadow-[3px_3px_0px_#151515]">
             <KeyRound className="h-5 w-5" />
           </div>
-          <CardTitle>Set a New Password</CardTitle>
+          <CardTitle className="text-2xl font-black">Set a New Password</CardTitle>
           <CardDescription>
             Choose a strong password for your Student Stack campus account.
           </CardDescription>

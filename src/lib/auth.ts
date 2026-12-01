@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getSessionUserId } from "@/lib/session";
 import { getAuthContextByUserId } from "@/lib/data-store";
 import type { AppRole, Profile } from "@/types/database";
@@ -15,6 +16,7 @@ export interface AuthenticatedContext {
 
 export const getCurrentAuthContext = cache(
   async (): Promise<AuthenticatedContext | null> => {
+    await connection();
     const userId = await getSessionUserId();
     if (!userId) return null;
     const ctx = await getAuthContextByUserId(userId);

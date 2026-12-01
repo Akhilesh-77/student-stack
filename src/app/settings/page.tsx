@@ -28,13 +28,13 @@ async function SettingsContent() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2 text-sm">
-            <div className="rounded-xl bg-muted/50 p-3.5">
-              <p className="text-xs text-muted-foreground">Name</p>
-              <p className="font-bold">{ctx.profile.full_name}</p>
+            <div className="rounded-2xl border-2 border-[#151515] bg-[#FAF7EF] dark:bg-muted p-3.5">
+              <p className="text-xs font-bold text-muted-foreground">Name</p>
+              <p className="font-black">{ctx.profile.full_name}</p>
             </div>
-            <div className="rounded-xl bg-muted/50 p-3.5">
-              <p className="text-xs text-muted-foreground">College Email</p>
-              <p className="font-mono text-xs font-bold mt-0.5">
+            <div className="rounded-2xl border-2 border-[#151515] bg-[#FAF7EF] dark:bg-muted p-3.5">
+              <p className="text-xs font-bold text-muted-foreground">College Email</p>
+              <p className="font-mono text-xs font-black mt-0.5">
                 {ctx.profile.college_email}
               </p>
             </div>
@@ -75,7 +75,7 @@ async function SettingsContent() {
         </CardContent>
       </Card>
 
-      <Card className="border-rose-200 dark:border-rose-900/60">
+      <Card className="bg-[#FFE500]/30">
         <CardHeader>
           <CardTitle>Session</CardTitle>
           <CardDescription>
